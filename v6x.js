@@ -99,7 +99,33 @@ const djCard=()=>{const L=djL(),cur=window._dje?L.find(x=>x.id===window._dje):nu
  const form=qs?qs.map((l,i)=>ta('djq'+i,l,cur&&Array.isArray(cur.q)?((cur.q[i]||{}).a):'')).join(''):ta('djf','حاسّة بإيه؟',c.f)+ta('djj','إيه اللي فرّحني النهارده؟',c.j)+ta('dju','إيه اللي ضايقني؟',c.u)+ta('djh','عادة عايزة أغيّرها أو أشتغل عليها',c.h)+ta('djs','خطوة صغيرة هعملها',c.s);
  const T=djT(),tcard=cur?'':(window._djte?`<div class="card" id="djtc"><h3>أسئلة مفكرتي</h3><p class="note">اكتب لحد ٥ أسئلة بتاعتك. بتظهر في الصفحات الجديدة بس، والصفحات القديمة بتفضل زي ما هي.</p>${[0,1,2,3,4].map(i=>`<input id="djt${i}" maxlength="60" placeholder="سؤال ${i+1}" value="${e(T[i]||'')}">`).join('')}<button class="btn" onclick="djTSave()">احفظ الأسئلة</button><button class="btn" onclick="djTReset()">رجّع الأسئلة الأصلية</button><button class="btn" onclick="djTCancel()">إلغاء</button></div>`:`<div class="card" id="djtc"><h3>أسئلة مفكرتي</h3><p class="note">${T.length?'الأسئلة دلوقتي: '+e(T.join('، ')):'الأسئلة دلوقتي هي الأسئلة الأصلية.'}</p><button class="btn" onclick="djTEdit()">${T.length?'عدّل أسئلتي':'اختار أسئلتك'}</button></div>`);
  return tcard+`<div class="card"><h3>${I('flower')} مفكرتي</h3><p class="note">اكتبي اللي جواكي: مشاعرك، اللي فرّحك، اللي ضايقك، وعادة عايزة تشتغلي عليها. بتتحفظ على جهازك بس ومش بتترفع ولا بتتشارك. لو مسحتي بيانات المتصفح أو غيّرتي الموبايل هتضيع.</p>${cur?`<p class="note"><b>بتعدّلي صفحة ${e(cur.d)}</b></p>`:''}${form}<button class="btn" onclick="djSave()">${cur?'حفظ التعديل':'احفظي صفحة النهارده'}</button>${cur?'<button class="btn" onclick="djCancel()">إلغاء</button>':''}</div>${L.length?`<div class="card"><h3>صفحاتي (${L.length})</h3>${list}</div>`:''}`+(cur?'':djPrintCard())};
-const oDay=H.day;H.day=()=>oDay()+djCard();
+/* ذكرياتك: v38 memories. MEM_PAID_GATE: entitlement hook only, NO payment is wired. Preview keeps it open. */
+window.MEM_PAID_GATE=function(){return /^(mariamstudio-sakan-test\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)};
+window.djMemFind=(t,L)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||'');if(!m)return[];const Y=+m[1],M=m[2],D=m[3],out=[],has={};
+ (L||[]).forEach(x=>{if(x&&typeof x.d==='string')(has[x.d]=has[x.d]||[]).push(x)});
+ for(let n=1;n<=10;n++){const k=(Y-n)+'-'+M+'-'+D;if(has[k])out.push({lab:n===1?'من سنة':n===2?'من سنتين':'من '+n+' سنين',k,items:has[k]})}
+ {let y=Y,mo=+M-1;if(mo<1){mo=12;y--}const k=y+'-'+String(mo).padStart(2,'0')+'-'+D;if(has[k])out.unshift({lab:'من شهر',k,items:has[k]})}
+ return out};
+const djMem=()=>{if(window._dje||!window.MEM_PAID_GATE())return'';const f=djMemFind(today(),djL());
+ const body=f.length?f.map(g=>g.items.map(x=>`<div class="row" style="display:block"><b>${e(g.lab)}</b> <small style="color:var(--mut)">${e(x.d)}</small>${djBody(x).map(a=>`<div><small style="color:var(--mut)">${e(a[0])}</small><div style="white-space:pre-wrap">${e(a[1])}</div></div>`).join('')}</div>`).join('')).join(''):'<p class="note">لسه مفيش صفحة محفوظة من نفس اليوم من شهر أو سنة فاتت. كل ما تكتب، هتلاقي ذكرياتك هنا.</p>';
+ return `<div class="card" id="djmem"><h3>ذكرياتك</h3><p class="note">صفحاتك القديمة من نفس يوم النهارده. بتتقرأ من جهازك بس.</p>${body}</div>`};
+/* تجربة ٧ أيام (free). keys: xp = active {n,s,done:{date:1}}, xph = finished list. Mood scale 0..4 (higher = better). */
+window.xpAdd=(d,n)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);const t=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+n));return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')};
+window.xpAvg=(a,b,tt)=>{let sum=0,c=0;for(let d=a;d<=b&&d<=tt;d=window.xpAdd(d,1)){const v=g('mood'+d,-1);if(typeof v==='number'&&v>=0&&v<=4){sum+=v;c++}}return{n:c,avg:c?sum/c:null}};
+window.xpResult=(x,tt)=>{const e6=window.xpAdd(x.s,6);const dur=xpAvg(x.s,e6,tt),bef=xpAvg(window.xpAdd(x.s,-7),window.xpAdd(x.s,-1),tt);const done=Object.keys(x.done||{}).filter(d=>d>=x.s&&d<=e6).length;return{done,dur,bef,ok:dur.n>=3&&bef.n>=3,diff:(dur.n>=3&&bef.n>=3)?dur.avg-bef.avg:null}};
+window.xpStart=()=>{const n=((document.getElementById('xpn')||{}).value||'').trim().slice(0,40);if(!n)return;st('xp',{n,s:today(),done:{}});render()};
+window.xpTick=()=>{const x=g('xp',null);if(!x)return;const d=today();if(d<x.s||d>window.xpAdd(x.s,6))return;const o=Object.assign({},x.done||{});if(o[d])delete o[d];else o[d]=1;st('xp',Object.assign({},x,{done:o}));render()};
+window.xpCancel=()=>{st('xp',null);render()};
+window.xpFinish=()=>{const x=g('xp',null);if(!x)return;const r=xpResult(x,today()),h=g('xph',[]).slice(-9);h.push({n:x.n,s:x.s,done:r.done,da:r.dur.avg,dn:r.dur.n,ba:r.bef.avg,bn:r.bef.n});st('xph',h);st('xp',null);render()};
+const xpF=v=>(Math.round(v*10)/10).toString().replace('.','٫');
+const xpCard=()=>{if(window._dje)return'';const x=g('xp',null),tt=today(),H0=g('xph',[]);let b;
+ if(!x||typeof x.s!=='string'){b=`<p class="note">اختار عادة صغيرة واحدة وجرّبها ٧ أيام، وبعدها شوف مزاجك في الأيام دي قارنه بالأسبوع اللي قبلها.</p><input id="xpn" maxlength="40" placeholder="مثلا: مشي ١٠ دقايق"><button class="btn" onclick="xpStart()">ابدأ التجربة</button>`}
+ else{const last=window.xpAdd(x.s,6),over=tt>last,day=Math.min(7,Math.round((Date.parse(tt)-Date.parse(x.s))/864e5)+1);
+  if(!over){const dn=(x.done||{})[tt];b=`<p class="note"><b>${e(x.n)}</b>: اليوم ${day} من ٧</p><button class="btn" onclick="xpTick()">${dn?'اتعملت النهارده ✓ (دوس للتراجع)':'عملتها النهارده'}</button><button class="btn" onclick="xpCancel()">إلغاء التجربة</button><p class="note">سجّل مزاجك كل يوم من «مزاجي» علشان المقارنة تبقى ممكنة.</p>`}
+  else{const r=xpResult(x,tt);b=`<p class="note"><b>${e(x.n)}</b>: خلصت ٧ أيام. عملتها ${r.done} من ٧.</p>`+(r.ok?`<p>متوسط مزاجك: ${xpF(r.dur.avg)} في أيام التجربة (${r.dur.n} أيام مسجلة) مقابل ${xpF(r.bef.avg)} في الأسبوع اللي قبلها (${r.bef.n} أيام مسجلة). الفرق: ${r.diff>0?'+':''}${xpF(r.diff)} على مقياس من ٠ لـ ٤.</p><p class="note">دي ملاحظة على الأيام دي بس، مش إثبات إن العادة هي السبب.</p>`:`<p class="note">مفيش تسجيل مزاج كفاية للمقارنة. محتاج ٣ أيام مسجلة على الأقل في كل فترة.</p>`)+`<button class="btn" onclick="xpFinish()">احفظ النتيجة وابدأ من جديد</button>`}}
+ const hist=H0.length?`<p class="note"><b>تجارب سابقة</b></p>`+H0.slice().reverse().map(h=>`<div class="row" style="display:block"><b>${e(h.n)}</b> <small style="color:var(--mut)">${e(h.s)}</small><div>عملتها ${+h.done||0} من ٧${(h.dn>=3&&h.bn>=3&&typeof h.da==='number'&&typeof h.ba==='number')?` · مزاجك ${xpF(h.da)} مقابل ${xpF(h.ba)} قبلها`:' · مفيش تسجيل كفاية للمقارنة'}</div></div>`).join(''):'';
+ return `<div class="card" id="xpc"><h3>تجربة ٧ أيام</h3>${b}${hist}<p class="note">بتتحفظ على جهازك بس.</p></div>`};
+const oDay=H.day;H.day=()=>oDay()+djCard()+djMem()+xpCard();
 
 
 /* plant card on home + garden; sections page */
