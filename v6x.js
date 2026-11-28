@@ -580,7 +580,7 @@ try{render()}catch(e){}
  /* collapsible account cards */
  window._cl=window._cl||{};
  window.clTog=t=>{window._cl[t]=!window._cl[t];document.querySelectorAll('#m>.card.clx').forEach(c=>{const k=c.querySelector('h3').textContent;if(k===t)c.classList.toggle('cl',!!window._cl[t])})};
- const clApply=()=>{try{if(route()!=='me')return;document.querySelectorAll('#m>.card').forEach((c,i)=>{const h3=c.querySelector(':scope>h3');if(!h3||i===0||c.classList.contains('clx'))return;const k=h3.textContent;if(!(k in window._cl))window._cl[k]=true;c.classList.add('clx');c.classList.toggle('cl',!!window._cl[k]);h3.onclick=()=>clTog(k)})}catch(_){}};
+ const clApply=()=>{try{if(route()!=='me')return;document.querySelectorAll('#m>.card').forEach((c,i)=>{const h3=c.querySelector(':scope>h3');if(!h3||i===0||c.classList.contains('clx')||h3.textContent.indexOf('يوميات الجهاز دي لمين')===0)return;const k=h3.textContent;if(!(k in window._cl))window._cl[k]=true;c.classList.add('clx');c.classList.toggle('cl',!!window._cl[k]);h3.onclick=()=>clTog(k)})}catch(_){}};
  new MutationObserver(clApply).observe(document.getElementById('m'),{childList:true});clApply();
  try{render()}catch(_){}
    }
