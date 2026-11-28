@@ -463,7 +463,7 @@ const _meG=H.me;H.me=()=>{let h=_meG();const cur=g('theme')||'أخضر';h=h.repl
  const hc=(t)=>[...document.querySelectorAll('#m .card')].find(c=>{const h=c.querySelector('h3');return h&&h.textContent.trim()===t});
  const TS=[
   {h:'أهلًا بيك في سكن',p:'كل اللي بتكتبه (يوميات، صحة، كتب، مهام) بيتحفظ على موبايلك بس، مش بيتبعت لأي سيرفر.',hash:'#home',t:()=>document.querySelector('.th')},
-  {h:'الأقسام',p:'من هنا بتدخل علاقتي بربنا، يومياتي، صحتي، كتبي والتقويم وغيرهم.',hash:'#home',t:()=>[...document.querySelectorAll('#m button.btn')].find(b=>b.textContent.indexOf('دخول أقسام سكن')>=0)},
+  {h:'الأقسام',p:'من هنا بتدخل علاقتي بربنا، يومياتي، صحتي، كتبي والتقويم وغيرهم.',hash:'#home',t:()=>document.getElementById('secgrid')||[...document.querySelectorAll('#m button.btn')].find(b=>b.textContent.indexOf('دخول أقسام سكن')>=0)},
   {h:'حسابي',p:'من تبويب «حسابي» بتظبط الشكل والوضع وبتحفظ نسخة من بياناتك.',hash:'#home',t:()=>document.querySelector('#tb a[href="#me"]')},
   {h:'اللون والوضع',p:'اختار اللون اللي يريحك: أخضر أو بينك أو أزرق، وكمان الوضع الليلي.',hash:'#me',t:()=>hc('الشكل')},
   {h:'نسخة احتياطية',p:'احفظ نسخة من بياناتك في ملف عندك، وارجع ليها وقت ما تحتاج.',hash:'#me',t:()=>hc('نسخة احتياطية')}];
@@ -553,6 +553,7 @@ try{render()}catch(e){}
  const ADD={hifz:'M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3',plan:'M9 3h6v3H9zM6 5H5v16h14V5h-1M9 11h6M9 15h6',play:'M12 3a9 9 0 100 18 9 9 0 000-18M8 14c1 2 7 2 8 0M9 9v1M15 9v1',month:'M12 3a6 6 0 100 12 6 6 0 000-12M8.5 14L7 21l5-3 5 3-1.5-7',pod:'M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM20 15h-3v5h3z',goal:'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8',note:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6'};
  Object.keys(ADD).forEach(k=>{if(!P[k]||P[k]===P.star)P[k]=ADD[k]});
  const css=document.createElement('style');css.textContent='.g.g3{grid-template-columns:repeat(3,1fr);gap:8px}.g3 .sec{padding:12px 4px;font-size:13px;line-height:1.3;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:84px}.g3 .sec .ic{width:28px;height:28px;margin:0}.card.cl>*:not(h3){display:none!important}.card.cl>h3{margin-bottom:0}.card.clx>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center}.card.clx>h3::after{content:"";width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.6;margin-inline-start:8px}.card.clx:not(.cl)>h3::after{transform:rotate(-135deg)}.stn{display:flex;justify-content:space-between;align-items:center;gap:8px}';document.head.appendChild(css);
+ css.textContent+='#start>button.chip{border:0;background:none;box-shadow:none;padding:8px 10px;font-size:13px;text-decoration:underline;min-height:0;color:inherit;opacity:.85}body:not(.gt):not(.bl):not(.dk) .tabs a{color:#6b4a59}body:not(.gt):not(.bl):not(.dk) .tabs a.on{color:var(--gr)}';
  window._stAll=false;
  window.stToggle=()=>{window._stAll=!window._stAll;render()};
  const oH=H.home;
@@ -568,7 +569,7 @@ try{render()}catch(e){}
   /* sections grid straight on home */
   const btn=h.match(/<button class="btn"[^>]*go\('secs'\)[^>]*>[^<]*<\/button>/);
   if(btn){h=h.replace(btn[0],'');
-   const grid='<h3 style="margin:10px 4px 4px;color:var(--gr)">أقسام سكن</h3><div class="g g3" id="secgrid">'+SECS.map(s=>`<button class="sec ${s[3]}" onclick="go('${s[0]}')">${I(s[2])}<span>${e(s[1])}</span></button>`).join('')+'</div>';
+   const grid='<h3 style="margin:10px 4px 4px;color:inherit">أقسام سكن</h3><div class="g g3" id="secgrid">'+SECS.map(s=>`<button class="sec ${s[3]}" onclick="go('${s[0]}')">${I(s[2])}<span>${e(s[1])}</span></button>`).join('')+'</div>';
    const gq=h.indexOf('id="genq"');let at=gq>=0?h.lastIndexOf('<div',gq):-1;const pc=plCard(),pi=h.indexOf(pc);
    const sc=h.indexOf('<div class="card" id="start">');let after=-1;
    if(sc>=0){const re=/<div\b|<\/div>/g;re.lastIndex=sc;let d=0,m;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0){after=re.lastIndex;break}}else d++}}
@@ -581,4 +582,5 @@ try{render()}catch(e){}
  window.clTog=t=>{window._cl[t]=!window._cl[t];document.querySelectorAll('#m>.card.clx').forEach(c=>{const k=c.querySelector('h3').textContent;if(k===t)c.classList.toggle('cl',!!window._cl[t])})};
  const clApply=()=>{try{if(route()!=='me')return;document.querySelectorAll('#m>.card').forEach((c,i)=>{const h3=c.querySelector(':scope>h3');if(!h3||i===0||c.classList.contains('clx'))return;const k=h3.textContent;if(!(k in window._cl))window._cl[k]=true;c.classList.add('clx');c.classList.toggle('cl',!!window._cl[k]);h3.onclick=()=>clTog(k)})}catch(_){}};
  new MutationObserver(clApply).observe(document.getElementById('m'),{childList:true});clApply();
- }
+ try{render()}catch(_){}
+   }
