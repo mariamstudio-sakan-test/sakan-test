@@ -100,15 +100,21 @@ const djCard=()=>{const L=djL(),cur=window._dje?L.find(x=>x.id===window._dje):nu
  const T=djT(),tcard=cur?'':(window._djte?`<div class="card" id="djtc"><h3>أسئلة مفكرتي</h3><p class="note">اكتب لحد ٥ أسئلة بتاعتك. بتظهر في الصفحات الجديدة بس، والصفحات القديمة بتفضل زي ما هي.</p>${[0,1,2,3,4].map(i=>`<input id="djt${i}" maxlength="60" placeholder="سؤال ${i+1}" value="${e(T[i]||'')}">`).join('')}<button class="btn" onclick="djTSave()">احفظ الأسئلة</button><button class="btn" onclick="djTReset()">رجّع الأسئلة الأصلية</button><button class="btn" onclick="djTCancel()">إلغاء</button></div>`:`<div class="card" id="djtc"><h3>أسئلة مفكرتي</h3><p class="note">${T.length?'الأسئلة دلوقتي: '+e(T.join('، ')):'الأسئلة دلوقتي هي الأسئلة الأصلية.'}</p><button class="btn" onclick="djTEdit()">${T.length?'عدّل أسئلتي':'اختار أسئلتك'}</button></div>`);
  return tcard+`<div class="card"><h3>${I('flower')} مفكرتي</h3><p class="note">اكتبي اللي جواكي: مشاعرك، اللي فرّحك، اللي ضايقك، وعادة عايزة تشتغلي عليها. بتتحفظ على جهازك بس ومش بتترفع ولا بتتشارك. لو مسحتي بيانات المتصفح أو غيّرتي الموبايل هتضيع.</p>${cur?`<p class="note"><b>بتعدّلي صفحة ${e(cur.d)}</b></p>`:''}${form}<button class="btn" onclick="djSave()">${cur?'حفظ التعديل':'احفظي صفحة النهارده'}</button>${cur?'<button class="btn" onclick="djCancel()">إلغاء</button>':''}</div>${L.length?`<div class="card"><h3>صفحاتي (${L.length})</h3>${list}</div>`:''}`+(cur?'':djPrintCard())};
 /* ذكرياتك: v38 memories. MEM_PAID_GATE: entitlement hook only, NO payment is wired. Preview keeps it open. */
-window.MEM_PAID_GATE=function(){return /^(mariamstudio-sakan-test\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)};
+window.entCache=()=>{try{return JSON.parse(localStorage.getItem('sk_ent')||'null')}catch(_){return null}};
+window.entServer=()=>{const c=entCache(),S=(window.authS&&authS())||null;return !!(c&&S&&c.uid===S.uid&&c.a===true&&Date.parse(c.exp)>Date.now()&&Date.now()-c.at<6048e5)};
+window.entPreview=()=>/^(mariamstudio-sakan-test\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
+window.MEM_PAID_GATE=function(){return entServer()||entPreview()};
+let entTry=0;
+window.entRefresh=async()=>{const S=(window.authS&&authS())||null;if(!S)return;entTry=Date.now();try{const r=await sbf('/rest/v1/rpc/my_entitlement',{method:'POST',body:JSON.stringify({f:'memories'})});if(!r||!r.ok)return;const j=await r.json();localStorage.setItem('sk_ent',JSON.stringify({uid:S.uid,a:j&&j.active===true,exp:(j&&j.expires_at)||'',at:Date.now()}));render()}catch(_){}};
+window.entMaybe=()=>{if(window.authS&&authS()&&Date.now()-entTry>6e5)setTimeout(entRefresh,50)};
 window.djMemFind=(t,L)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||'');if(!m)return[];const Y=+m[1],M=m[2],D=m[3],out=[],has={};
  (L||[]).forEach(x=>{if(x&&typeof x.d==='string')(has[x.d]=has[x.d]||[]).push(x)});
  for(let n=1;n<=10;n++){const k=(Y-n)+'-'+M+'-'+D;if(has[k])out.push({lab:n===1?'من سنة':n===2?'من سنتين':'من '+n+' سنين',k,items:has[k]})}
  {let y=Y,mo=+M-1;if(mo<1){mo=12;y--}const k=y+'-'+String(mo).padStart(2,'0')+'-'+D;if(has[k])out.unshift({lab:'من شهر',k,items:has[k]})}
  return out};
-const djMem=()=>{if(window._dje||!window.MEM_PAID_GATE())return'';const f=djMemFind(today(),djL());
+const djMem=()=>{entMaybe();if(window._dje||!window.MEM_PAID_GATE())return'';const f=djMemFind(today(),djL());
  const body=f.length?f.map(g=>g.items.map(x=>`<div class="row" style="display:block"><b>${e(g.lab)}</b> <small style="color:var(--mut)">${e(x.d)}</small>${djBody(x).map(a=>`<div><small style="color:var(--mut)">${e(a[0])}</small><div style="white-space:pre-wrap">${e(a[1])}</div></div>`).join('')}</div>`).join('')).join(''):'<p class="note">لسه مفيش صفحة محفوظة من نفس اليوم من شهر أو سنة فاتت. كل ما تكتب، هتلاقي ذكرياتك هنا.</p>';
- return `<div class="card" id="djmem"><h3>ذكرياتك</h3><p class="note">صفحاتك القديمة من نفس يوم النهارده. بتتقرأ من جهازك بس.</p>${body}</div>`};
+ return `<div class="card" id="djmem"><h3>ذكرياتك</h3><p class="note">صفحاتك القديمة من نفس يوم النهارده. بتتقرأ من جهازك بس.</p>${entServer()?'':'<p class="note"><b>نسخة تجريبية:</b> الميزة دي هتبقى مدفوعة، ومفتوحة هنا للتجربة بس.</p>'}${body}</div>`};
 /* تجربة ٧ أيام (free). keys: xp = active {n,s,done:{date:1}}, xph = finished list. Mood scale 0..4 (higher = better). */
 window.xpAdd=(d,n)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);const t=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+n));return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')};
 window.xpAvg=(a,b,tt)=>{let sum=0,c=0;for(let d=a;d<=b&&d<=tt;d=window.xpAdd(d,1)){const v=g('mood'+d,-1);if(typeof v==='number'&&v>=0&&v<=4){sum+=v;c++}}return{n:c,avg:c?sum/c:null}};
