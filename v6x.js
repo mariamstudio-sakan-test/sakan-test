@@ -582,5 +582,21 @@ try{render()}catch(e){}
  window.clTog=t=>{window._cl[t]=!window._cl[t];document.querySelectorAll('#m>.card.clx').forEach(c=>{const k=c.querySelector('h3').textContent;if(k===t)c.classList.toggle('cl',!!window._cl[t])})};
  const clApply=()=>{try{if(route()!=='me')return;document.querySelectorAll('#m>.card').forEach((c,i)=>{const h3=c.querySelector(':scope>h3');if(!h3||i===0||c.classList.contains('clx')||h3.textContent.indexOf('يوميات الجهاز دي لمين')===0)return;const k=h3.textContent;if(!(k in window._cl))window._cl[k]=true;c.classList.add('clx');c.classList.toggle('cl',!!window._cl[k]);h3.onclick=()=>clTog(k)})}catch(_){}};
  new MutationObserver(clApply).observe(document.getElementById('m'),{childList:true});clApply();
+
+ /* v47 migration guard: settings-only records are not diary content */
+ {const SET=['gen','gend','theme','mode','wn','uname','tour'];
+ const J=k=>{try{const v=localStorage.getItem(k);return v===null?null:JSON.parse(v)}catch(e){return undefined}};
+ const content=k=>{const d=J(k);if(d===null)return false;if(d===undefined)return true;return !!d&&typeof d==='object'&&Object.keys(d).some(x=>x[0]!=='_'&&SET.indexOf(x)<0)};
+ window.claimNeeded=()=>{const S=authS();if(!S||PK===K0)return false;return content(K0)&&!content(PK)};
+ window.claimDevice=()=>{window.CLAIMMSG='';const S=authS(),dst=PK;
+  if(!S||dst===K0){window.CLAIMMSG='لازم تسجّل دخول الأول.';render();return false}
+  if(content(dst)){window.CLAIMMSG='الحساب ده عنده يوميات بالفعل. ما نقلناش حاجة عشان ما نخلطش.';render();return false}
+  const src=localStorage.getItem(K0),sd=J(K0);if(src===null||!sd||!content(K0)){window.CLAIMMSG='مفيش يوميات على الجهاز تتنقل.';render();return false}
+  const hadDst=localStorage.getItem(dst),dd=J(dst)||{};const m=Object.assign({},dd);Object.keys(sd).forEach(x=>{if(SET.indexOf(x)>=0&&x in dd)return;m[x]=sd[x]});
+  try{const out=JSON.stringify(m);localStorage.setItem(dst,out);if(localStorage.getItem(dst)!==out)throw new Error('verify');JSON.parse(localStorage.getItem(dst));
+   localStorage.setItem('sakan_v4_claimed','1');localStorage.removeItem(K0);if(localStorage.getItem(K0)!==null)throw new Error('remove')
+  }catch(e){try{localStorage.setItem(K0,src)}catch(x){}try{if(hadDst===null)localStorage.removeItem(dst);else localStorage.setItem(dst,hadDst)}catch(x){}try{localStorage.removeItem('sakan_v4_claimed')}catch(x){}
+   window.CLAIMMSG='ما قدرناش ننقل اليوميات. ما اتغيّرش حاجة، يومياتك لسه على الجهاز زي ما هي.';D=J(PK)||{};render();return false}
+  D=JSON.parse(localStorage.getItem(dst));window.CLAIMMSG='اتنقلت يومياتك للحساب ده على الجهاز.';render();return true};}
  try{render()}catch(_){}
    }
