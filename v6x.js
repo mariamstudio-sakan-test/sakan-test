@@ -200,6 +200,7 @@ const plCard=()=>{const ym=today().slice(0,7),mi=+ym.slice(5)-1,mx=plRec(),n=mx[
  const ks=new Set(Object.keys(mx));Object.keys(g('ach',{})).forEach(d=>ks.add(d.slice(0,7)));const val=k=>Math.max(mx[k]||0,plTotal(k));const past=[...ks].filter(k=>k<ym&&val(k)>0).sort().reverse();
  return `<div class="card" style="text-align:center"><h3>${I('flower')} نبتة إنجازك</h3><div style="position:relative;display:inline-block">${plPlant(mi,stg,140)}${grew&&n?'<svg class="pldrop" viewBox="0 0 24 24" width="22" height="22" style="position:absolute;top:0;left:60px"><path d="M12 3C8 9 6 12 6 15a6 6 0 0012 0c0-3-2-6-6-12z" fill="#6bb6e8"/></svg>':''}</div><div><b>${P[0]}</b> · ${n} من ${PLT[5]}</div>${past.length?`<h3 style="margin-top:10px">حديقة إنجازاتي</h3><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px">${past.map(k=>`<div style="font-size:11px">${plPlant(+k.slice(5)-1,plStage(val(k)),60)}<div>${PLN[(+k.slice(5)-1)%12][0]}</div></div>`).join('')}</div>`:''}</div>`};
 (()=>{const st=document.createElement('style');st.textContent='@keyframes pld{from{transform:translateY(-14px);opacity:0}to{transform:translateY(40px);opacity:1}}.pldrop{animation:pld .9s ease-in 1}';document.head.appendChild(st)})();
+window.plCard=plCard;
 const oHome2=H.home;
 H.home=()=>{const h=oHome2(),a=h.indexOf('<div class="g">'),b=h.indexOf('<div class="card"><h3>أولويتي');if(a<0||b<0)return h;return h.slice(0,a)+plCard()+`<button class="btn" style="width:100%;margin:6px 0" onclick="go('secs')">ادخلي لأقسام سكن</button>`+h.slice(b)};
 H.secs=()=>{const h=oHome2(),a=h.indexOf('<div class="g">'),b=h.indexOf('<div class="card"><h3>أولويتي');shell('أقسام سكن','');return a<0||b<0?h:h.slice(a,b)};
@@ -518,6 +519,7 @@ const _meG=H.me;H.me=()=>{let h=_meG();const cur=g('theme')||'أخضر';h=h.repl
   {t:'اكتب أول صفحة في يومياتك',n:'سطر واحد عن مشاعرك النهارده يكفي. بتتحفظ على جهازك بس.',d:(()=>{try{return g('djr',[]).length>0}catch(e){return false}})(),go:'day',b:'افتح يومياتي'},
   {t:'فعّل تنبيه «عندك مهمة»',n:localStorage.getItem('sakan_push_on')==='1'?'التنبيه متفعّل على الجهاز، لكن وصوله لسه ما اتجرّبش على موبايل حقيقي.':'من حسابي. لسه ما اتجرّبش على موبايل حقيقي.',d:localStorage.getItem('sakan_push_on')==='1',go:'me',b:'افتح حسابي'},
   {t:'احفظ نسخة احتياطية',n:'ملف على موبايلك فيه بياناتك، علشان لو الجهاز اتغيّر ما يضيعش حاجة.',d:localStorage.getItem('sakan_bk')==='2',p:localStorage.getItem('sakan_bk')==='p',go:'me',b:'افتح حسابي'}];
+ window.stSteps=stSteps;
  const stCard=()=>{if(localStorage.getItem('sakan_start_off')==='1')return '';const S=stSteps(),n=S.filter(x=>x.d).length;
   const rows=S.map(x=>`<div class="row" style="display:block"><b>${x.d?'✓ ':''}${e(x.t)}</b><div class="note">${e(x.n)}</div>${x.d?'':`<button class="chip" onclick="go('${x.go}')">${x.b}</button>`}${x.p?'<div class="note">ضغطت «حفظ». شوف في التحميلات إن الملف اتحفظ فعلًا.</div><button class="chip" onclick="bkConfirm()">أكدت إن الملف اتحفظ</button>':''}</div>`).join('');
   return `<div class="card" id="start"><h3>ابدأ من هنا (${n} من ${S.length})</h3>${rows}<button class="chip" onclick="startHide()">${n===S.length?'تمام، اخفِ الكارت':'اخفِ الكارت'}</button></div>`};
@@ -546,3 +548,37 @@ const _meG=H.me;H.me=()=>{let h=_meG();const cur=g('theme')||'أخضر';h=h.repl
  const oDy=H.day;H.day=()=>{const h=oDy(),a=h.indexOf('class="mood">');if(a<0)return h+yrCard();const b=h.indexOf('</div></div>',a);return b<0?h+yrCard():h.slice(0,b+12)+yrCard()+h.slice(b+12)};
 }
 try{render()}catch(e){}
+/* v43 calm layout: icons for every section, sections grid on home, one next step, collapsible account cards. No section or control removed. */
+{
+ const ADD={hifz:'M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3',plan:'M9 3h6v3H9zM6 5H5v16h14V5h-1M9 11h6M9 15h6',play:'M12 3a9 9 0 100 18 9 9 0 000-18M8 14c1 2 7 2 8 0M9 9v1M15 9v1',month:'M12 3a6 6 0 100 12 6 6 0 000-12M8.5 14L7 21l5-3 5 3-1.5-7',pod:'M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM20 15h-3v5h3z',goal:'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8',note:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6'};
+ Object.keys(ADD).forEach(k=>{if(!P[k]||P[k]===P.star)P[k]=ADD[k]});
+ const css=document.createElement('style');css.textContent='.g.g3{grid-template-columns:repeat(3,1fr);gap:8px}.g3 .sec{padding:12px 4px;font-size:13px;line-height:1.3;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:84px}.g3 .sec .ic{width:28px;height:28px;margin:0}.card.cl>*:not(h3){display:none!important}.card.cl>h3{margin-bottom:0}.card.clx>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center}.card.clx>h3::after{content:"";width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.6;margin-inline-start:8px}.card.clx:not(.cl)>h3::after{transform:rotate(-135deg)}.stn{display:flex;justify-content:space-between;align-items:center;gap:8px}';document.head.appendChild(css);
+ window._stAll=false;
+ window.stToggle=()=>{window._stAll=!window._stAll;render()};
+ const oH=H.home;
+ H.home=()=>{let h=oH();
+  /* next step only */
+  const a=h.indexOf('<div class="card" id="start">');
+  if(a>=0&&!window._stAll){const b=h.indexOf('</div></div>',h.indexOf('class="row"',a));/* first row end */
+   const S=stSteps(),n=S.filter(x=>x.d).length,nx=S.find(x=>!x.d);
+   const end=h.indexOf('</div>\n',a)>=0?0:0;
+   const cardEnd=(()=>{let d=0,i=a;const re=/<div\b|<\/div>/g;re.lastIndex=a;let m;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0)return re.lastIndex}else d++}return -1})();
+   if(cardEnd>0){const one=nx?`<div class="card" id="start"><h3>الخطوة الجاية (${n} من ${S.length})</h3><div class="row" style="display:block"><b>${e(nx.t)}</b><div class="note">${e(nx.n)}</div><button class="chip" onclick="go('${nx.go}')">${nx.b}</button>${nx.p?'<div class="note">ضغطت «حفظ». شوف في التحميلات إن الملف اتحفظ فعلًا.</div><button class="chip" onclick="bkConfirm()">أكدت إن الملف اتحفظ</button>':''}</div><button class="chip" onclick="stToggle()">كل الخطوات</button><button class="chip" onclick="startHide()">اخفِ الكارت</button></div>`:`<div class="card" id="start"><h3>الخطوات خلصت (${n} من ${S.length})</h3><button class="chip" onclick="stToggle()">كل الخطوات</button><button class="chip" onclick="startHide()">تمام، اخفِ الكارت</button></div>`;h=h.slice(0,a)+one+h.slice(cardEnd)}}
+  else if(a>=0){const k=h.indexOf('<button class="chip" onclick="startHide()">',a);if(k>=0)h=h.slice(0,k)+'<button class="chip" onclick="stToggle()">الخطوة الجاية بس</button>'+h.slice(k)}
+  /* sections grid straight on home */
+  const btn=h.match(/<button class="btn"[^>]*go\('secs'\)[^>]*>[^<]*<\/button>/);
+  if(btn){h=h.replace(btn[0],'');
+   const grid='<h3 style="margin:10px 4px 4px;color:var(--gr)">أقسام سكن</h3><div class="g g3" id="secgrid">'+SECS.map(s=>`<button class="sec ${s[3]}" onclick="go('${s[0]}')">${I(s[2])}<span>${e(s[1])}</span></button>`).join('')+'</div>';
+   const gq=h.indexOf('id="genq"');let at=gq>=0?h.lastIndexOf('<div',gq):-1;const pc=plCard(),pi=h.indexOf(pc);
+   const sc=h.indexOf('<div class="card" id="start">');let after=-1;
+   if(sc>=0){const re=/<div\b|<\/div>/g;re.lastIndex=sc;let d=0,m;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0){after=re.lastIndex;break}}else d++}}
+   if(after<0){const gi=h.indexOf('id="grt"');if(gi>=0){const re=/<div\b|<\/div>/g;const st=h.lastIndexOf('<div',gi);re.lastIndex=st;let d=0,m;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0){after=re.lastIndex;break}}else d++}}}
+   if(after<0)after=0;
+   h=h.slice(0,after)+grid+h.slice(after)}
+  return h};
+ /* collapsible account cards */
+ window._cl=window._cl||{};
+ window.clTog=t=>{window._cl[t]=!window._cl[t];document.querySelectorAll('#m>.card.clx').forEach(c=>{const k=c.querySelector('h3').textContent;if(k===t)c.classList.toggle('cl',!!window._cl[t])})};
+ const clApply=()=>{try{if(route()!=='me')return;document.querySelectorAll('#m>.card').forEach((c,i)=>{const h3=c.querySelector(':scope>h3');if(!h3||i===0||c.classList.contains('clx'))return;const k=h3.textContent;if(!(k in window._cl))window._cl[k]=true;c.classList.add('clx');c.classList.toggle('cl',!!window._cl[k]);h3.onclick=()=>clTog(k)})}catch(_){}};
+ new MutationObserver(clApply).observe(document.getElementById('m'),{childList:true});clApply();
+ }
