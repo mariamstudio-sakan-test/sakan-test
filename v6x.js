@@ -100,21 +100,44 @@ const djCard=()=>{const L=djL(),cur=window._dje?L.find(x=>x.id===window._dje):nu
  const T=djT(),tcard=cur?'':(window._djte?`<div class="card" id="djtc"><h3>أسئلة مفكرتي</h3><p class="note">اكتب لحد ٥ أسئلة بتاعتك. بتظهر في الصفحات الجديدة بس، والصفحات القديمة بتفضل زي ما هي.</p>${[0,1,2,3,4].map(i=>`<input id="djt${i}" maxlength="60" placeholder="سؤال ${i+1}" value="${e(T[i]||'')}">`).join('')}<button class="btn" onclick="djTSave()">احفظ الأسئلة</button><button class="btn" onclick="djTReset()">رجّع الأسئلة الأصلية</button><button class="btn" onclick="djTCancel()">إلغاء</button></div>`:`<div class="card" id="djtc"><h3>أسئلة مفكرتي</h3><p class="note">${T.length?'الأسئلة دلوقتي: '+e(T.join('، ')):'الأسئلة دلوقتي هي الأسئلة الأصلية.'}</p><button class="btn" onclick="djTEdit()">${T.length?'عدّل أسئلتي':'اختار أسئلتك'}</button></div>`);
  return tcard+`<div class="card"><h3>${I('flower')} مفكرتي</h3><p class="note">اكتبي اللي جواكي: مشاعرك، اللي فرّحك، اللي ضايقك، وعادة عايزة تشتغلي عليها. بتتحفظ على جهازك بس ومش بتترفع ولا بتتشارك. لو مسحتي بيانات المتصفح أو غيّرتي الموبايل هتضيع.</p>${cur?`<p class="note"><b>بتعدّلي صفحة ${e(cur.d)}</b></p>`:''}${form}<button class="btn" onclick="djSave()">${cur?'حفظ التعديل':'احفظي صفحة النهارده'}</button>${cur?'<button class="btn" onclick="djCancel()">إلغاء</button>':''}</div>${L.length?`<div class="card"><h3>صفحاتي (${L.length})</h3>${list}</div>`:''}`+(cur?'':djPrintCard())};
 /* ذكرياتك: v38 memories. MEM_PAID_GATE: entitlement hook only, NO payment is wired. Preview keeps it open. */
-window.entCache=()=>{try{return JSON.parse(localStorage.getItem('sk_ent')||'null')}catch(_){return null}};
-window.entServer=()=>{const c=entCache(),S=(window.authS&&authS())||null;return !!(c&&S&&c.uid===S.uid&&c.a===true&&Date.parse(c.exp)>Date.now()&&Date.now()-c.at<6048e5)};
+(()=>{
+const ENT_ISS='https://pmpxuvyzsgmrwdvpzmde.supabase.co/auth/v1';
+const ENT_JWK={kty:'EC',crv:'P-256',x:'Z7lIEEk5T9qnkxZdnVh0Vvu_UZClQEfst3b2LC3A8MM',y:'8LxZHKPn9KmSuCCveBs2bMTCfyFJraoumB0NUgUqjP8'};
+const ENT_KID='ecb17e4d-d2cf-49c9-be41-8ec6dbc14f7f';
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+async function entVerify(token,uid,opt){opt=opt||{};const jwk=opt.jwk||ENT_JWK,kid=opt.kid||ENT_KID,iss=opt.iss||ENT_ISS,now=opt.now||Date.now()/1000;
+ try{const p=String(token).split('.');if(p.length!==3)return{ok:false,why:'format'};
+  const h=JSON.parse(new TextDecoder().decode(b64u(p[0])));if(h.alg!=='ES256'||h.kid!==kid)return{ok:false,why:'alg/kid'};
+  const k=await crypto.subtle.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(p[2]),new TextEncoder().encode(p[0]+'.'+p[1]))))return{ok:false,why:'sig'};
+  const c=JSON.parse(new TextDecoder().decode(b64u(p[1])));
+  if(c.iss!==iss)return{ok:false,why:'iss'};if(c.aud!=='authenticated'||c.role!=='authenticated')return{ok:false,why:'aud'};
+  if(!uid||c.sub!==uid)return{ok:false,why:'sub'};
+  const e=c.ent&&c.ent.memories;if(typeof e!=='number'||!isFinite(e))return{ok:false,why:'noent'};
+  if(typeof c.iat!=='number'||c.iat>now+300)return{ok:false,why:'iat'};
+  if(e<=now)return{ok:false,why:'ent_expired',exp:e};
+  return{ok:true,exp:e,iat:c.iat,tokenExpired:typeof c.exp==='number'&&c.exp<=now}}catch(x){return{ok:false,why:'error'}}}
+
+window.entVerify=entVerify})();
+window.entV=null;
+window.entServer=()=>{const S=(window.authS&&authS())||null,v=window.entV;return !!(S&&v&&v.uid===S.uid&&v.ok&&v.exp>Date.now()/1000)};
 window.entPreview=()=>/^(mariamstudio-sakan-test\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
 window.MEM_PAID_GATE=function(){return entServer()||entPreview()};
-let entTry=0;
-window.entRefresh=async()=>{const S=(window.authS&&authS())||null;if(!S)return;entTry=Date.now();try{const r=await sbf('/rest/v1/rpc/my_entitlement',{method:'POST',body:JSON.stringify({f:'memories'})});if(!r||!r.ok)return;const j=await r.json();localStorage.setItem('sk_ent',JSON.stringify({uid:S.uid,a:j&&j.active===true,exp:(j&&j.expires_at)||'',at:Date.now()}));render()}catch(_){}};
-window.entMaybe=()=>{if(window.authS&&authS()&&Date.now()-entTry>6e5)setTimeout(entRefresh,50)};
+let entTry=0,entBusy=0;
+window.entCheck=async()=>{const S=(window.authS&&authS())||null;if(!S){if(window.entV){window.entV=null}return false}const r=await entVerify(S.at,S.uid);const was=entServer();window.entV={uid:S.uid,ok:r.ok,exp:r.exp||0,why:r.why||''};if(entServer()!==was)render();return r.ok};
+window.entRefresh=async()=>{const S=(window.authS&&authS())||null;if(!S||entBusy)return;entBusy=1;entTry=Date.now();try{const r=await fetch(SBU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.rt})});if(r.ok){const j=await r.json();if(j&&j.access_token&&jsub(j.access_token)===S.uid){localStorage.setItem('sakan_auth',JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:j.expires_at,em:S.em,uid:S.uid}))}}}catch(_){}entBusy=0;await entCheck()};
+window.entMaybe=()=>{if(!(window.authS&&authS()))return;if(!window.entV||window.entV.uid!==authS().uid)setTimeout(entCheck,30);if(Date.now()-entTry>6e5&&!entServer())setTimeout(entRefresh,50)};
+window.entBox=()=>'<div id="entbox"><p class="note">اشتراك ذكرياتك: ٣٠ جنيه لمدة سنة، من غير تجديد تلقائي. الدفع بإنستاباي، ومريم بتأكد بنفسها بعد ما الفلوس توصل، وصورة التحويل لوحدها مش كفاية.</p>'+(authS()?'<button class="btn" onclick="entAsk()">طلبت الاشتراك</button><button class="btn" onclick="entAfterPay()">اتفعّل؟ حدّث</button>':'<p class="note">سجّل دخول من حسابي الأول عشان تطلب الاشتراك.</p>')+(window._entMsg?'<p class="note"><b>'+e(window._entMsg)+'</b></p>':'')+'</div>';
+window.entAsk=async()=>{window._entMsg='بنبعت طلبك...';render();try{const r=await sbf('/rest/v1/rpc/request_entitlement',{method:'POST',body:JSON.stringify({f:'memories',n:''})});window._entMsg=r&&r.ok?'وصل طلبك. هيتفعّل بعد ما مريم تتأكد إن الفلوس وصلت.':'الطلب ماوصلش. جرّب تاني بعد شوية.'}catch(_){window._entMsg='الطلب ماوصلش. جرّب تاني بعد شوية.'}render()};
+window.entAfterPay=async()=>{window._entMsg='بنشوف لو الاشتراك اتفعّل...';render();await entRefresh();window._entMsg=entServer()?'':'لسه ماتفعّلش. هيتفعّل بعد ما مريم تتأكد إن الفلوس وصلت.';render()};
 window.djMemFind=(t,L)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||'');if(!m)return[];const Y=+m[1],M=m[2],D=m[3],out=[],has={};
  (L||[]).forEach(x=>{if(x&&typeof x.d==='string')(has[x.d]=has[x.d]||[]).push(x)});
  for(let n=1;n<=10;n++){const k=(Y-n)+'-'+M+'-'+D;if(has[k])out.push({lab:n===1?'من سنة':n===2?'من سنتين':'من '+n+' سنين',k,items:has[k]})}
  {let y=Y,mo=+M-1;if(mo<1){mo=12;y--}const k=y+'-'+String(mo).padStart(2,'0')+'-'+D;if(has[k])out.unshift({lab:'من شهر',k,items:has[k]})}
  return out};
-const djMem=()=>{entMaybe();if(window._dje||!window.MEM_PAID_GATE())return'';const f=djMemFind(today(),djL());
+const djMem=()=>{entMaybe();if(window._dje)return'';if(!window.MEM_PAID_GATE())return '<div class="card" id="djlock"><h3>ذكرياتك</h3><p class="note">صفحاتك القديمة من نفس يوم النهارده بتظهر هنا لما تشترك.</p>'+entBox()+'</div>';const f=djMemFind(today(),djL());
  const body=f.length?f.map(g=>g.items.map(x=>`<div class="row" style="display:block"><b>${e(g.lab)}</b> <small style="color:var(--mut)">${e(x.d)}</small>${djBody(x).map(a=>`<div><small style="color:var(--mut)">${e(a[0])}</small><div style="white-space:pre-wrap">${e(a[1])}</div></div>`).join('')}</div>`).join('')).join(''):'<p class="note">لسه مفيش صفحة محفوظة من نفس اليوم من شهر أو سنة فاتت. كل ما تكتب، هتلاقي ذكرياتك هنا.</p>';
- return `<div class="card" id="djmem"><h3>ذكرياتك</h3><p class="note">صفحاتك القديمة من نفس يوم النهارده. بتتقرأ من جهازك بس.</p>${entServer()?'':'<p class="note"><b>نسخة تجريبية:</b> الميزة دي هتبقى مدفوعة، ومفتوحة هنا للتجربة بس.</p>'}${body}</div>`};
+ return `<div class="card" id="djmem"><h3>ذكرياتك</h3><p class="note">صفحاتك القديمة من نفس يوم النهارده. بتتقرأ من جهازك بس.</p>${entServer()?'':'<p class="note"><b>نسخة تجريبية:</b> الميزة دي هتبقى مدفوعة، ومفتوحة هنا للتجربة بس.</p>'+entBox()}${body}</div>`};
 /* تجربة ٧ أيام (free). keys: xp = active {n,s,done:{date:1}}, xph = finished list. Mood scale 0..4 (higher = better). */
 window.xpAdd=(d,n)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);const t=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+n));return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')};
 window.xpAvg=(a,b,tt)=>{let sum=0,c=0;for(let d=a;d<=b&&d<=tt;d=window.xpAdd(d,1)){const v=g('mood'+d,-1);if(typeof v==='number'&&v>=0&&v<=4){sum+=v;c++}}return{n:c,avg:c?sum/c:null}};
