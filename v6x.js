@@ -602,3 +602,12 @@ try{render()}catch(e){}
   D=JSON.parse(localStorage.getItem(dst));window.CLAIMMSG='اتنقلت يومياتك للحساب ده على الجهاز.';render();return true};}
  try{render()}catch(_){}
  }
+
+;(function(){try{
+ if(!/\.github\.io$/.test(location.hostname))return;
+ var fk='sakan_counted_v1',nd=false;
+ try{if(!localStorage.getItem(fk)){nd=true}}catch(_){}
+ fetch('https://pmpxuvyzsgmrwdvpzmde.supabase.co/rest/v1/rpc/record_visit',{method:'POST',keepalive:true,
+  headers:{'Content-Type':'application/json',apikey:'sb_publishable_KUBNVIdjcudn88AjZeirUg_dx8xrKXc',Authorization:'Bearer sb_publishable_KUBNVIdjcudn88AjZeirUg_dx8xrKXc'},
+  body:JSON.stringify({new_device:nd})}).then(function(r){if(r.ok&&nd){try{localStorage.setItem(fk,'1')}catch(_){}}}).catch(function(){});
+}catch(_){}})();
