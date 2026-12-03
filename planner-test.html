@@ -50,7 +50,7 @@ body{margin:0;background:#fff;color:#333;font-family:'Noto Kufi Arabic','Noto Na
 .box .be{position:absolute;bottom:6px;left:6px;border:0;background:rgba(255,255,255,.8);border-radius:10px;min-width:48px;height:34px;font:700 13px inherit;font-family:inherit;padding:0;color:#555;z-index:3}
 .box.f-dotted{border:3px dotted rgba(0,0,0,.28)!important}.box.f-dashed{border:3px dashed rgba(0,0,0,.28)!important}.box.f-thick{border:5px solid rgba(0,0,0,.18)!important}.box.f-double{border:6px double rgba(0,0,0,.3)!important}.box.f-round{border:3px solid rgba(0,0,0,.2)!important;border-radius:34px!important}
 .pcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.pcats .chip{flex:0 0 auto;min-height:38px;padding:0 10px}
-.pg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}.pg button{border:1.5px solid #eee;background:#fafafa;border-radius:12px;padding:5px;aspect-ratio:1/1}.pg button.on{border-color:#222;background:#fff}.pg.wg{grid-template-columns:repeat(3,1fr)}.pg.wg button{aspect-ratio:3/1;padding:4px}
+.pg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}.pg button{border:1.5px solid #eee;background:#fafafa;border-radius:12px;padding:5px;aspect-ratio:1/1}.pg button.on{border-color:#222;background:#fff}.pg.wg{grid-template-columns:repeat(2,1fr)}.pg.wg button{aspect-ratio:4.5/1;padding:3px}
 .box.f-pk{border:5px solid #ffb3c7!important}.box.f-bl{border:5px solid #bfe0ff!important}.box.f-gd{border:5px solid #f0d27a!important}.box.f-li{border:5px solid #d9c8f7!important}.box.f-hr{border:4px dotted #ff9db1!important;border-radius:26px!important}.box.f-sr{border:4px dashed #f0c94a!important;border-radius:26px!important}
 /* sheets */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
@@ -203,6 +203,26 @@ function washi2(i){var P=[['#ffc2d1','#ff8fab'],['#bfe0ff','#7fb7e6'],['#d4f1dd'
  return '<svg viewBox="0 0 100 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="'+pid+'" width="'+w+'" height="24" patternUnits="userSpaceOnUse"><rect width="'+w+'" height="24" fill="'+P[0]+'"/>'+pt+'</pattern></defs><path d="M0 2L3 4L0 8L3 12L0 16L3 20L0 24H100L97 20L100 16L97 12L100 8L97 4L100 2Z" fill="url(#'+pid+')" opacity=".95"/></svg>'}
 for(var wj=0;wj<12;wj++)WSH.push({id:'wb'+wj,s:washi2(wj)});
 FR.push(['وردي','pk'],['أزرق','bl'],['ذهبي','gd'],['بنفسجي','li'],['قلوب','hr'],['نجوم','sr']);
+
+var PAL3=[['#ffc2d1','#ff8fab','#fff'],['#bfe0ff','#7fb7e6','#fff'],['#d4f1dd','#7cc9a0','#fff'],['#e3d7fb','#a98bd9','#fff'],['#ffe9a8','#f0c94a','#fff'],['#ffd6b3','#f5a56f','#fff'],['#c9f0f0','#6fc5c5','#fff'],['#f9d5f0','#e08ccc','#fff']];
+var EDG=['M6 1H154L160 5L154 9L160 13L154 17L160 21L154 25H6L0 21L6 17L0 13L6 9L0 5Z','M6 1H154a4 4 0 0 1 0 8a4 4 0 0 1 0 8a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8a4 4 0 0 1 0-8a4 4 0 0 1 0-8Z','M3 1L154 1L158 4L153 7L159 11L154 14L158 18L153 21L157 25L6 25L2 21L7 18L1 14L6 11L2 7L7 4Z','M13 1H147A12 12 0 0 1 147 25H13A12 12 0 0 1 13 1Z','M6 1H154q6 6 0 12q-6 6 0 12H6q-6-6 0-12q6-6 0-12Z','M0 1H160L152 13L160 25H0L8 13Z'];
+function tilePat(k,a,b,c){
+ var s=['<rect width="12" height="26" fill="'+b+'" opacity=".3"/><rect width="24" height="13" fill="'+b+'" opacity=".3"/>',
+ '<circle cx="12" cy="0" r="6" fill="'+c+'"/><circle cx="12" cy="26" r="6" fill="'+c+'"/><circle cx="12" cy="13" r="2.4" fill="'+c+'"/>',
+ '<path d="M5 18Q2 18 2 15Q2 12 6 12Q7 8 12 8Q16 8 17 11Q22 11 22 15Q22 18 19 18Z" fill="'+c+'"/>',
+ '<g fill="'+c+'"><circle cx="12" cy="8.5" r="3.4"/><circle cx="16.4" cy="11.7" r="3.4"/><circle cx="14.7" cy="16.8" r="3.4"/><circle cx="9.3" cy="16.8" r="3.4"/><circle cx="7.6" cy="11.7" r="3.4"/></g><circle cx="12" cy="13.5" r="2.6" fill="#ffd95a"/>',
+ '<path d="M12 4l2.4 5.6 6 .5-4.6 3.9 1.5 5.9-5.3-3.2-5.3 3.2 1.5-5.9-4.6-3.9 6-.5Z" fill="'+c+'"/>',
+ '<circle cx="7" cy="7" r="3" fill="'+c+'"/><circle cx="17" cy="7" r="3" fill="'+c+'"/><circle cx="12" cy="14" r="7" fill="'+c+'"/><circle cx="9.5" cy="13" r="1.1" fill="#5b3a4a"/><circle cx="14.5" cy="13" r="1.1" fill="#5b3a4a"/><ellipse cx="12" cy="16" rx="1.6" ry="1.1" fill="'+b+'"/>',
+ '<rect width="24" height="26" fill="#3b3340"/><rect x="3" y="2" width="5" height="4" rx="1" fill="#fff"/><rect x="14" y="2" width="5" height="4" rx="1" fill="#fff"/><rect x="3" y="20" width="5" height="4" rx="1" fill="#fff"/><rect x="14" y="20" width="5" height="4" rx="1" fill="#fff"/><rect x="2" y="8" width="20" height="10" fill="'+a+'" opacity=".75"/>',
+ '<circle cx="6" cy="8" r="2.6" fill="'+c+'"/><circle cx="18" cy="19" r="2.6" fill="'+c+'"/><circle cx="18" cy="6" r="1.6" fill="'+b+'"/><circle cx="6" cy="20" r="1.6" fill="'+b+'"/>',
+ '<path d="M12 21C4 15 3 10 6 8Q9 7 12 11Q15 7 18 8C21 10 20 15 12 21Z" fill="'+c+'"/>',
+ '<path d="M12 22C6 19 5 14 7 11Q12 9 17 11C19 14 18 19 12 22Z" fill="#ff6b81"/><path d="M8 11Q12 5 16 11Q12 13 8 11Z" fill="#7bc47f"/><g fill="#ffe9ee"><circle cx="10" cy="15" r=".8"/><circle cx="14" cy="14" r=".8"/><circle cx="12" cy="18" r=".8"/></g>',
+ ['#ff9db1','#ffc46b','#ffe66b','#8fe0a5','#8ec9ff'].map(function(z,i){return '<rect y="'+(i*5.2)+'" width="24" height="5.3" fill="'+z+'"/>'}).join(''),
+ '<ellipse cx="9" cy="7" rx="2.2" ry="5" fill="'+c+'"/><ellipse cx="15" cy="7" rx="2.2" ry="5" fill="'+c+'"/><ellipse cx="9" cy="7" rx="1" ry="3.4" fill="#ffc2d1"/><ellipse cx="15" cy="7" rx="1" ry="3.4" fill="#ffc2d1"/><circle cx="12" cy="17" r="6.5" fill="'+c+'"/><circle cx="10" cy="16" r="1" fill="#5b3a4a"/><circle cx="14" cy="16" r="1" fill="#5b3a4a"/>'];
+ return s[k]}
+function washi3(i){var P=PAL3[(i+((i/12)|0))%8],e=EDG[(i+((i/12)|0)*2)%6],k=i%12,id='wr'+i,bg=k==6?'#3b3340':k==10?'#fff7f2':P[0];
+ return '<svg viewBox="0 0 160 26" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="'+id+'" width="24" height="26" patternUnits="userSpaceOnUse"><rect width="24" height="26" fill="'+bg+'"/>'+tilePat(k,P[0],P[1],P[2])+'</pattern><clipPath id="c'+id+'"><path d="'+e+'"/></clipPath></defs><g clip-path="url(#c'+id+')"><rect width="160" height="26" fill="url(#'+id+')" opacity=".96"/></g></svg>'}
+for(var w3=0;w3<48;w3++)WSH.push({id:'wc'+w3,s:washi3(w3)});
 
 var KS='sakan_plan_set',cur=new Date();var Y=cur.getFullYear(),M=cur.getMonth();
 function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}}
