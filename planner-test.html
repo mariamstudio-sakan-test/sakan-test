@@ -293,6 +293,58 @@ function tilePat(k,a,b,c){
 function washi3(i){var P=PAL3[(i+((i/12)|0))%8],e=EDG[(i+((i/12)|0)*2)%6],k=i%12,id='wr'+i,bg=k==6?'#3b3340':k==10?'#fff7f2':P[0];
  return '<svg viewBox="0 0 160 26" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="'+id+'" width="24" height="26" patternUnits="userSpaceOnUse"><rect width="24" height="26" fill="'+bg+'"/>'+tilePat(k,P[0],P[1],P[2])+'</pattern><clipPath id="c'+id+'"><path d="'+e+'"/></clipPath></defs><g clip-path="url(#c'+id+')"><rect width="160" height="26" fill="url(#'+id+')" opacity=".96"/></g></svg>'}
 for(var w3=0;w3<48;w3++)WSH.push({id:'wc'+w3,s:washi3(w3)});
+/* characters 18-23 */
+var KINK='#6b4a58',KO='stroke="'+KINK+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+function KSV(b){return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+b+'</svg>'}
+function k_fc(y,ex){y=y||56;return '<circle cx="37" cy="'+y+'" r="3.4" fill="'+KINK+'"/><circle cx="63" cy="'+y+'" r="3.4" fill="'+KINK+'"/><ellipse cx="28" cy="'+(y+8)+'" rx="6" ry="4" fill="#ff9db1" opacity=".55"/><ellipse cx="72" cy="'+(y+8)+'" rx="6" ry="4" fill="#ff9db1" opacity=".55"/>'+(ex||'<path d="M45 '+(y+8)+'Q50 '+(y+13)+' 55 '+(y+8)+'" fill="none" '+KO+'/>')}
+function k_bowS(x,y,c,s){s=s||1;return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 0L-16 -10V10Z" fill="'+c+'" '+KO+'/><path d="M0 0L16 -10V10Z" fill="'+c+'" '+KO+'/><circle r="4.5" fill="'+c+'" '+KO+'/></g>'}
+function k_heartS(x,y,c,s){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 8C-14 -2 -12 -14 -5 -14C-2 -14 0 -11 0 -9C0 -11 2 -14 5 -14C12 -14 14 -2 0 8Z" fill="'+c+'" '+KO+'/></g>'}
+function k_cat(c,b){c=c||'#ffd9b8';b=b||'#ff7b9c';return KSV('<path d="M16 44L18 12L40 28Z" fill="'+c+'" '+KO+'/><path d="M84 44L82 12L60 28Z" fill="'+c+'" '+KO+'/><path d="M21 34L22 20L32 28Z" fill="#ffb3c7"/><path d="M79 34L78 20L68 28Z" fill="#ffb3c7"/><ellipse cx="50" cy="58" rx="36" ry="30" fill="'+c+'" '+KO+'/><path d="M44 32L46 40M50 30V39M56 32L54 40" '+KO+' fill="none"/>'+k_fc(58)+'<path d="M47 64L53 64L50 68Z" fill="#ff8fa3"/><path d="M12 56H26M12 64L26 62M88 56H74M88 64L74 62" '+KO+' fill="none"/>'+k_bowS(50,92,b,.8))}
+function k_bear(c){c=c||'#e7b57a';return KSV('<circle cx="22" cy="28" r="13" fill="'+c+'" '+KO+'/><circle cx="78" cy="28" r="13" fill="'+c+'" '+KO+'/><circle cx="22" cy="28" r="6" fill="#ffd9b8"/><circle cx="78" cy="28" r="6" fill="#ffd9b8"/><circle cx="50" cy="56" r="36" fill="'+c+'" '+KO+'/><ellipse cx="50" cy="66" rx="14" ry="11" fill="#fff4e4"/><ellipse cx="50" cy="61" rx="5" ry="3.4" fill="'+KINK+'"/><circle cx="37" cy="50" r="3.4" fill="'+KINK+'"/><circle cx="63" cy="50" r="3.4" fill="'+KINK+'"/><path d="M45 70Q50 74 55 70" fill="none" '+KO+'/>')}
+function k_bunny(c){c=c||'#fff';return KSV('<ellipse cx="34" cy="24" rx="10" ry="22" fill="'+c+'" '+KO+'/><ellipse cx="66" cy="24" rx="10" ry="22" fill="'+c+'" '+KO+'/><ellipse cx="34" cy="24" rx="4.5" ry="15" fill="#ffc2d1"/><ellipse cx="66" cy="24" rx="4.5" ry="15" fill="#ffc2d1"/><ellipse cx="50" cy="64" rx="32" ry="28" fill="'+c+'" '+KO+'/>'+k_fc(64)+'<path d="M47 70L53 70L50 74Z" fill="#ff9db1"/>')}
+function k_panda(){return KSV('<circle cx="22" cy="28" r="13" fill="#4a3f46" '+KO+'/><circle cx="78" cy="28" r="13" fill="#4a3f46" '+KO+'/><circle cx="50" cy="56" r="36" fill="#fff" '+KO+'/><ellipse cx="36" cy="52" rx="9" ry="11" fill="#4a3f46" transform="rotate(20 36 52)"/><ellipse cx="64" cy="52" rx="9" ry="11" fill="#4a3f46" transform="rotate(-20 64 52)"/><circle cx="37" cy="52" r="3" fill="#fff"/><circle cx="63" cy="52" r="3" fill="#fff"/><ellipse cx="50" cy="64" rx="5" ry="3.5" fill="#4a3f46"/><path d="M45 70Q50 74 55 70" fill="none" '+KO+'/>')}
+function k_chick(){return KSV('<circle cx="50" cy="56" r="36" fill="#ffe66b" '+KO+'/><path d="M50 20Q44 8 38 10M50 20Q56 8 62 10" fill="none" '+KO+'/><path d="M43 62L57 62L50 71Z" fill="#ff9f43" '+KO+'/><circle cx="36" cy="52" r="3.4" fill="'+KINK+'"/><circle cx="64" cy="52" r="3.4" fill="'+KINK+'"/><ellipse cx="27" cy="62" rx="6" ry="4" fill="#ff9db1" opacity=".6"/><ellipse cx="73" cy="62" rx="6" ry="4" fill="#ff9db1" opacity=".6"/>')}
+function k_pup(c){c=c||'#f6d6a8';return KSV('<ellipse cx="18" cy="48" rx="12" ry="22" fill="#a8745a" '+KO+' transform="rotate(12 18 48)"/><ellipse cx="82" cy="48" rx="12" ry="22" fill="#a8745a" '+KO+' transform="rotate(-12 82 48)"/><ellipse cx="50" cy="56" rx="34" ry="32" fill="'+c+'" '+KO+'/><ellipse cx="50" cy="68" rx="14" ry="10" fill="#fff4e4"/><ellipse cx="50" cy="62" rx="6" ry="4" fill="'+KINK+'"/><circle cx="37" cy="50" r="3.4" fill="'+KINK+'"/><circle cx="63" cy="50" r="3.4" fill="'+KINK+'"/><path d="M44 72Q50 78 56 72" fill="none" '+KO+'/><path d="M47 75Q50 86 54 75Z" fill="#ff8fa3"/>')}
+function k_carrot(){return KSV('<path d="M50 28L66 80Q50 96 34 80Z" fill="#ff9f43" '+KO+'/><path d="M50 28Q40 6 30 12M50 28Q50 4 50 4M50 28Q60 6 70 12" fill="none" stroke="#6fba78" stroke-width="5" stroke-linecap="round"/><path d="M42 52H54M44 66H56" '+KO+' fill="none"/>')}
+function k_honey(){return KSV('<path d="M26 40H74V84Q74 92 66 92H34Q26 92 26 84Z" fill="#ffd95a" '+KO+'/><rect x="22" y="28" width="56" height="14" rx="5" fill="#fff4e4" '+KO+'/><path d="M36 60H64" '+KO+' fill="none"/><text x="50" y="78" text-anchor="middle" font-size="14" font-weight="800" fill="#b8860b">HONEY</text>')}
+function k_fish(){return KSV('<path d="M12 50Q36 20 66 44L90 28V72L66 56Q36 80 12 50Z" fill="#9ccfff" '+KO+'/><circle cx="32" cy="46" r="3" fill="'+KINK+'"/>')}
+function k_bone(){return KSV('<path d="M26 40Q10 34 16 22Q26 14 34 28L66 60Q74 70 84 62Q90 74 78 84Q66 88 62 74L34 46Q30 42 26 40Z" fill="#fff4e4" '+KO+'/>')}
+function k_paw(c){return KSV('<ellipse cx="50" cy="66" rx="20" ry="16" fill="'+c+'" '+KO+'/><ellipse cx="24" cy="44" rx="8" ry="10" fill="'+c+'" '+KO+'/><ellipse cx="42" cy="28" rx="8" ry="10" fill="'+c+'" '+KO+'/><ellipse cx="58" cy="28" rx="8" ry="10" fill="'+c+'" '+KO+'/><ellipse cx="76" cy="44" rx="8" ry="10" fill="'+c+'" '+KO+'/>')}
+function k_hrt(c){return KSV('<path d="M50 88C12 60 8 34 24 22C36 14 47 20 50 30C53 20 64 14 76 22C92 34 88 60 50 88Z" fill="'+c+'" '+KO+'/>')}
+function k_bowO(c){return KSV('<path d="M50 50L12 24V76Z" fill="'+c+'" '+KO+'/><path d="M50 50L88 24V76Z" fill="'+c+'" '+KO+'/><circle cx="50" cy="50" r="10" fill="'+c+'" '+KO+'/>')}
+function k_hat(c){return KSV('<path d="M20 80Q20 30 50 30Q80 30 80 80Z" fill="'+c+'" '+KO+'/><circle cx="50" cy="24" r="9" fill="#fff" '+KO+'/><rect x="16" y="76" width="68" height="12" rx="6" fill="#fff" '+KO+'/>')}
+function k_star(c){return KSV('<path d="M50 8L62 38L94 40L69 60L78 92L50 74L22 92L31 60L6 40L38 38Z" fill="'+c+'" '+KO+'/>')}
+var KCH=[
+{n:'قطة بفيونكة',bg:'#fff0f4',a:'#ffb3c7',t:'#c2456a',f:()=>k_cat('#ffd9b8','#ff7b9c'),mini:[()=>k_cat('#e3e0ea','#ff7b9c'),()=>k_bowO('#ff7b9c'),()=>k_fish(),()=>k_paw('#ffb3c7'),()=>k_hrt('#ff9db1')]},
+{n:'دبدوب العسل',bg:'#fff4e8',a:'#e7b57a',t:'#8a5a3c',f:()=>k_bear(),mini:[()=>k_bear('#d9a066'),()=>k_honey(),()=>k_hrt('#ffb36b'),()=>k_paw('#e7b57a'),()=>k_star('#ffd95a')]},
+{n:'أرنب الجزر',bg:'#f1fbef',a:'#9fd9a6',t:'#2f7a4a',f:()=>k_bunny(),mini:[()=>k_bunny('#ffe3ea'),()=>k_carrot(),()=>k_hrt('#ffa6bd'),()=>k_star('#ffe066'),()=>k_bowO('#9fd9a6')]},
+{n:'باندا كيوت',bg:'#f3f3f7',a:'#bdbdd0',t:'#4a3f46',f:()=>k_panda(),mini:[()=>k_panda(),()=>k_hrt('#9be3b8'),()=>k_star('#ffe066'),()=>k_paw('#8a8a9a'),()=>k_bowO('#c9b2f2')]},
+{n:'كتكوت صغير',bg:'#fffbe0',a:'#ffd95a',t:'#8a6a00',f:()=>k_chick(),mini:[()=>k_chick(),()=>k_hrt('#ffa6bd'),()=>k_star('#ffd95a'),()=>k_hat('#ffb3c7'),()=>k_bowO('#9ccfff')]},
+{n:'كلب صغير',bg:'#eef6ff',a:'#9ccfff',t:'#3a6a9a',f:()=>k_pup(),mini:[()=>k_pup('#fff'),()=>k_bone(),()=>k_paw('#9ccfff'),()=>k_hrt('#ff9db1'),()=>k_star('#ffe066')]}];
+
+(function(){
+ var KPAL=[];
+ KCH.forEach(function(c,j){var n=17+j;
+  var b={a:c.a,s:c.bg,s2:'#ffffff',l:c.bg,t:c.t,a2:c.a,d:c.a,p:c.bg};
+  PAL[n]=[b].concat(H.map(function(h){return gen(h)}));
+  TN.push(c.n);TF.push(1);DB.push(['أولويات الشهر','ملاحظات']);
+  var kc=CATS.length;
+  if(j==0)CATS.push(['شخصيات','🐱']);
+ });
+ var kcat=CATS.length-1;
+ KCH.forEach(function(c,j){A(kcat,'kc'+j+'f',c.f());c.mini.forEach(function(m,q){A(kcat,'kc'+j+'m'+q,m())})});
+ function inner(svg,x,y,s){return svg.replace('<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">','<svg x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" viewBox="0 0 100 100">')}
+ KCH.forEach(function(c,j){for(var v=0;v<2;v++){var id='kw'+j+'_'+v,items=v==0?[c.f()].concat(c.mini.slice(1).map(function(m){return m()})):c.mini.map(function(m){return m()});
+  var pw=26*items.length,g=items.map(function(m,q){return inner(m,q*26+1,1,24)}).join('');
+  var sv='<svg viewBox="0 0 160 26" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="'+id+'" width="'+pw+'" height="26" patternUnits="userSpaceOnUse"><rect width="'+pw+'" height="26" fill="'+c.bg+'"/>'+g+'</pattern><clipPath id="c'+id+'"><path d="'+EDG[v==0?0:3]+'"/></clipPath></defs><g clip-path="url(#c'+id+')"><rect width="160" height="26" fill="url(#'+id+')"/></g><path d="'+EDG[v==0?0:3]+'" fill="none" stroke="'+c.a+'" stroke-width="1.2" stroke-dasharray="3 2"/></svg>';
+  WSH.push({id:id,s:sv})}});
+ var css='.nt.t18 .ttl svg,.nt.t19 .ttl svg,.nt.t20 .ttl svg,.nt.t21 .ttl svg,.nt.t22 .ttl svg,.nt.t23 .ttl svg{position:static;width:54px;height:54px;vertical-align:middle;margin:0 8px;display:inline-block}';
+ KCH.forEach(function(c,j){var n=18+j,m=c.mini[1+(j%3)]();var u='url("data:image/svg+xml,'+encodeURIComponent(m)+'")';
+  css+='.t'+n+'{background:var(--s)}.t'+n+' .ttl{color:var(--t)}.t'+n+' .h{color:var(--t)}.t'+n+' .c{background:#fff;border:2px solid var(--a);border-radius:14px}.t'+n+' .c:nth-child(even){background:var(--s)}.t'+n+' .c.empty{background:none;border:none}.t'+n+' .box{background:#fff;border:2px solid var(--a)}';
+  css+='.t'+n+' .c.w1::after,.t'+n+' .c.w4::after{content:"";position:absolute;left:3px;bottom:2px;width:22px;height:22px;background:'+u+' center/contain no-repeat;pointer-events:none}'});
+ var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+})();
+
 
 var KS='sakan_plan_set',cur=new Date();var Y=cur.getFullYear(),M=cur.getMonth();
 function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}}
@@ -311,7 +363,7 @@ function bxs(i,k){return i==2?' style="background:var(--w'+[4,3,0,1,5,6][k%6]+')
 function tbx(i,k,id,title,doc,rows){return '<div class="box"'+bxs(i,k)+'><div>'+title+'</div><textarea data-b="'+id+'" rows="'+rows+'" placeholder="اكتب هنا">'+esc(doc.boxes[id]||'')+'</textarea></div>'}
 function trow(kind,j,x,ph){return '<div class="tr'+(x.d?' dn':'')+'"><input type="checkbox" data-ck="'+kind+'" data-j="'+j+'"'+(x.d?' checked':'')+'><input type="text" maxlength="80" data-tt="'+kind+'" data-j="'+j+'" placeholder="'+ph+'" value="'+esc(x.t||'').replace(/"/g,'&quot;')+'">'+(kind=='todo'?'<button data-del="'+j+'" aria-label="احذف">✕</button>':'')+'</div>'}
 function hdrV(i,ttl,a,b){var mn=a;
- if(i>=5){var ic=i==7?bear('#e7b57a'):'';return '<div class="top"><div class="ttl">'+ic+esc(ttl)+'</div>'+((a||b)?'<div class="sub2">'+a+' '+b+'</div>':'')+'</div>'}
+ if(i>=5){var ic=i==7?bear('#e7b57a'):i>=17?KCH[i-17].f():'';return '<div class="top"><div class="ttl">'+ic+esc(ttl)+(i>=17?ic:'')+'</div>'+((a||b)?'<div class="sub2">'+a+' '+b+'</div>':'')+'</div>'}
  if(i==0)return '<div class="top"><img class="r1" src="'+ROSE+'" alt=""><div class="pill">'+esc(ttl)+'</div><img class="r2" src="'+ROSE+'" alt=""></div><div class="bar"><span>'+a+'</span><span>'+b+'</span></div>';
  if(i==1)return '<div class="top"><div class="cloud">'+esc(ttl)+'</div></div><div class="bar">'+a+' '+b+'</div>';
  if(i==2)return '<div class="top"><div class="t">'+esc(ttl)+'</div><div class="y">'+b+'</div></div>';
